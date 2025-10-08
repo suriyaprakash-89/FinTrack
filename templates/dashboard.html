@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - FinTrack Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 40px rgba(59, 130, 246, 0.6);
+        }
+      }
+      @keyframes slideIn {
+        0% {
+          opacity: 0;
+          transform: translateX(-30px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .glow-effect {
+        animation: glow 3s ease-in-out infinite;
+      }
+      .slide-in {
+        animation: slideIn 0.8s ease-out forwards;
+      }
+      .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .glass-effect {
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .chart-container {
+        background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+        border-radius: 20px;
+        box-shadow: 20px 20px 60px #d1d9e0, -20px -20px 60px #ffffff;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white overflow-x-hidden"
+  >
+    <!-- Animated Background Particles -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+      <div
+        class="absolute top-20 left-20 w-72 h-72 bg-purple-600 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"
+      ></div>
+      <div
+        class="absolute top-40 right-20 w-72 h-72 bg-blue-600 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-2000"
+      ></div>
+      <div
+        class="absolute -bottom-8 left-1/2 w-72 h-72 bg-indigo-600 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-4000"
+      ></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-effect sticky top-0 z-50 border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center slide-in">
+            <div class="flex items-center space-x-3">
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center glow-effect"
+              >
+                <span class="text-xl font-bold">F</span>
+              </div>
+              <span class="font-bold text-2xl gradient-text">FinTrack Pro</span>
+            </div>
+          </div>
+          <div class="flex items-center space-x-1">
+            <a
+              href="{{ url_for('dashboard') }}"
+              class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg hover:shadow-2xl transition-all transform hover:scale-105"
+              >Dashboard</a
+            >
+            <a
+              href="{{ url_for('list_invoices') }}"
+              class="text-gray-300 hover:bg-white/10 px-4 py-2 rounded-full text-sm font-medium transition-all hover:text-white"
+              >Invoices</a
+            >
+            <a
+              href="{{ url_for('history') }}"
+              class="text-gray-300 hover:bg-white/10 px-4 py-2 rounded-full text-sm font-medium transition-all hover:text-white"
+              >History</a
+            >
+            <a
+              href="{{ url_for('analytics') }}"
+              class="text-gray-300 hover:bg-white/10 px-4 py-2 rounded-full text-sm font-medium transition-all hover:text-white"
+              >Analytics</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-4 md:p-8 relative z-10">
+      <header class="mb-12 text-center slide-in">
+        <h1 class="text-6xl font-extrabold gradient-text mb-4 floating">
+          Financial Command Center
+        </h1>
+        <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+          Transform your document management with AI-powered insights and
+          beautiful analytics
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+        <!-- Main Chart Card -->
+        <div class="lg:col-span-2 chart-container p-8 slide-in">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+              <div
+                class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg mr-3"
+              ></div>
+              Document Overview
+            </h2>
+            <div
+              class="text-sm text-gray-500 bg-white/50 px-3 py-1 rounded-full"
+            >
+              Live Data
+            </div>
+          </div>
+          <div class="h-80 flex items-center justify-center">
+            <canvas id="typeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="flex flex-col space-y-6">
+          <!-- Upload Card -->
+          <div
+            class="glass-effect p-8 rounded-2xl text-center group hover:bg-white/20 transition-all duration-500 slide-in glow-effect"
+          >
+            <div
+              class="w-16 h-16 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl mx-auto mb-4 flex items-center justify-center floating"
+            >
+              <svg
+                class="w-8 h-8 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-4">Quick Upload</h3>
+            <a
+              href="{{ url_for('upload') }}"
+              class="inline-block w-full px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-lg font-semibold rounded-xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 group-hover:scale-105"
+            >
+              Upload Document
+            </a>
+          </div>
+
+          <!-- Stats Card -->
+          <div class="glass-effect p-8 rounded-2xl text-center slide-in">
+            <div
+              class="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center floating"
+            >
+              <svg
+                class="w-8 h-8 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 00-2-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-4">Total Documents</h3>
+            <div class="relative">
+              <p
+                class="text-6xl font-bold bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-600 bg-clip-text text-transparent mb-2"
+              >
+                {{ bill_count | default(0) + receipt_count | default(0) }}
+              </p>
+              <div
+                class="absolute inset-0 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-600 opacity-20 blur-2xl rounded-full"
+              ></div>
+            </div>
+            <p class="text-gray-300">Documents Processed</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div
+          class="glass-effect p-6 rounded-xl text-center group hover:bg-white/20 transition-all slide-in"
+        >
+          <div class="text-3xl font-bold text-blue-400 mb-2">
+            {{ bill_count | default(0) }}
+          </div>
+          <div class="text-gray-300 group-hover:text-white transition-colors">
+            Bills
+          </div>
+        </div>
+        <div
+          class="glass-effect p-6 rounded-xl text-center group hover:bg-white/20 transition-all slide-in"
+        >
+          <div class="text-3xl font-bold text-emerald-400 mb-2">
+            {{ receipt_count | default(0) }}
+          </div>
+          <div class="text-gray-300 group-hover:text-white transition-colors">
+            Receipts
+          </div>
+        </div>
+        <div
+          class="glass-effect p-6 rounded-xl text-center group hover:bg-white/20 transition-all slide-in"
+        >
+          <div class="text-3xl font-bold text-purple-400 mb-2">AI</div>
+          <div class="text-gray-300 group-hover:text-white transition-colors">
+            Powered
+          </div>
+        </div>
+        <div
+          class="glass-effect p-6 rounded-xl text-center group hover:bg-white/20 transition-all slide-in"
+        >
+          <div class="text-3xl font-bold text-indigo-400 mb-2">24/7</div>
+          <div class="text-gray-300 group-hover:text-white transition-colors">
+            Available
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Chart.js configuration with enhanced styling
+      const ctx = document.getElementById('typeChart').getContext('2d');
+      const gradient1 = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient1.addColorStop(0, 'rgba(59, 130, 246, 0.8)');
+      gradient1.addColorStop(1, 'rgba(59, 130, 246, 0.3)');
+
+      const gradient2 = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient2.addColorStop(0, 'rgba(16, 185, 129, 0.8)');
+      gradient2.addColorStop(1, 'rgba(16, 185, 129, 0.3)');
+
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Bills', 'Receipts'],
+          datasets: [{
+            label: 'File Types',
+            data: [{{ bill_count | default(0) }}, {{ receipt_count | default(0) }}],
+            backgroundColor: [gradient1, gradient2],
+            borderColor: ['rgba(59, 130, 246, 1)', 'rgba(16, 185, 129, 1)'],
+            borderWidth: 3,
+            hoverOffset: 15
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { size: 16, weight: 'bold' },
+                color: '#374151',
+                padding: 20
+              }
+            }
+          },
+          cutout: '70%',
+          animation: {
+            animateRotate: true,
+            duration: 2000
+          }
+        }
+      });
+
+      // Add stagger delay to slide-in animations
+      const slideInElements = document.querySelectorAll('.slide-in');
+      slideInElements.forEach((el, index) => {
+        el.style.animationDelay = `${index * 0.1}s`;
+      });
+    </script>
+  </body>
+</html>

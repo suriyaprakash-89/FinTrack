@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Details - FinTrack Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: -1000px 0;
+        }
+        100% {
+          background-position: 1000px 0;
+        }
+      }
+      .animate-fade-in {
+        animation: fadeInUp 0.8s ease-out forwards;
+      }
+      .glass-effect {
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .content-card {
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .detail-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+      }
+      .detail-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .detail-item {
+        padding: 1rem;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+      }
+      .detail-item:hover {
+        border-color: #3b82f6;
+        transform: translateX(5px);
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+      }
+      .detail-item-key {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .detail-item-value {
+        font-size: 1.125rem;
+        color: #1e293b;
+        font-weight: 600;
+        word-break: break-word;
+      }
+      .paragraph-block {
+        grid-column: 1 / -1;
+        line-height: 1.8;
+        color: #334155;
+        font-size: 1rem;
+        padding: 1.5rem;
+        background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+        border-left: 4px solid #3b82f6;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 min-h-screen text-white"
+  >
+    <!-- Animated Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+      <div
+        class="absolute top-20 left-20 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 floating"
+      ></div>
+      <div
+        class="absolute bottom-20 right-20 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 floating"
+        style="animation-delay: -3s"
+      ></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-effect sticky top-0 z-50 border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="flex items-center space-x-3 group"
+          >
+            <div
+              class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform"
+            >
+              <span class="text-xl font-bold">F</span>
+            </div>
+            <span
+              class="font-bold text-2xl bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent"
+              >FinTrack Pro</span
+            >
+          </a>
+          <a
+            href="{{ url_for('history') }}"
+            class="flex items-center px-6 py-3 bg-gradient-to-r from-slate-600 to-slate-700 text-white rounded-xl font-medium shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all"
+          >
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              ></path>
+            </svg>
+            Back to History
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-4 md:p-8 relative z-10">
+      {% if record %}
+      <div class="content-card p-10 rounded-3xl shadow-2xl animate-fade-in">
+        <!-- Header Section -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 pb-8 border-b-2 border-gray-200"
+        >
+          <div class="flex items-center">
+            <div
+              class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg mr-4 floating"
+            >
+              {{ record.id }}
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">
+                Document ID
+              </p>
+              <p class="text-lg font-bold text-slate-900">{{ record.id }}</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <div class="flex items-center h-full">
+              <svg
+                class="w-10 h-10 text-gray-400 mr-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+              <div class="flex-1">
+                <p class="text-xs text-slate-500 uppercase font-semibold mb-1">
+                  Filename
+                </p>
+                <p class="text-lg font-bold text-slate-900 truncate">
+                  {{ record.filename }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="text-left md:text-right flex items-center justify-start md:justify-end"
+          >
+            <a
+              href="{{ url_for('serve_upload', filename=record.filename) }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                ></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                ></path>
+              </svg>
+              View Original
+            </a>
+          </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="mb-6">
+          <div class="flex items-center mb-6">
+            <div
+              class="w-8 h-8 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg mr-3"
+            ></div>
+            <h2 class="text-3xl font-bold text-slate-900">
+              Extracted Content Details
+            </h2>
+          </div>
+          <p class="text-slate-600 text-lg mb-8">
+            AI-powered extraction results from your document
+          </p>
+        </div>
+
+        <div id="structured-content-area" class="detail-group">
+          <!-- JavaScript will populate this area -->
+        </div>
+
+        <!-- Hidden div for raw data -->
+        <div id="raw-data-source" style="display: none">
+          {{ record.details | e }}
+        </div>
+      </div>
+      {% else %}
+      <div
+        class="content-card p-12 rounded-3xl shadow-2xl text-center animate-fade-in"
+      >
+        <div
+          class="w-24 h-24 bg-gradient-to-r from-red-500 to-red-600 rounded-full mx-auto mb-6 flex items-center justify-center"
+        >
+          <svg
+            class="w-12 h-12 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+        </div>
+        <p class="text-2xl font-bold text-gray-800 mb-2">Record Not Found</p>
+        <p class="text-gray-600 text-lg mb-6">
+          The document you're looking for doesn't exist or has been removed.
+        </p>
+        <a
+          href="{{ url_for('history') }}"
+          class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-2xl transition-all"
+        >
+          <svg
+            class="w-5 h-5 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            ></path>
+          </svg>
+          Back to History
+        </a>
+      </div>
+      {% endif %}
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const rawDataEl = document.getElementById("raw-data-source");
+        const outputEl = document.getElementById("structured-content-area");
+        if (!rawDataEl || !outputEl) return;
+
+        const text = rawDataEl.textContent;
+        const lines = text
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line);
+
+        const blocks = [];
+        let i = 0;
+        while (i < lines.length) {
+          let currentLine = lines[i];
+          let nextLine = i + 1 < lines.length ? lines[i + 1] : null;
+
+          if (
+            nextLine &&
+            currentLine.length < 30 &&
+            !currentLine.includes(":") &&
+            nextLine.length < 50 &&
+            !nextLine.includes(":")
+          ) {
+            blocks.push({ type: "kvp", key: currentLine, value: nextLine });
+            i += 2;
+            continue;
+          }
+
+          if (currentLine.includes(":")) {
+            const parts = currentLine.split(":", 1);
+            blocks.push({
+              type: "kvp",
+              key: parts[0],
+              value: currentLine.substring(parts[0].length + 1).trim(),
+            });
+            i += 1;
+            continue;
+          }
+
+          let paragraphLines = [currentLine];
+          let j = i + 1;
+          while (
+            j < lines.length &&
+            lines[j].length < 60 &&
+            !lines[j].includes(":")
+          ) {
+            paragraphLines.push(lines[j]);
+            j++;
+          }
+          blocks.push({
+            type: "paragraph",
+            content: paragraphLines.join("<br>"),
+          });
+          i = j;
+        }
+
+        let html = "";
+        let currentBlock = '<div class="detail-block">';
+        let itemsInBlock = 0;
+        blocks.forEach((block, index) => {
+          if (
+            block.type === "kvp" &&
+            itemsInBlock > 0 &&
+            itemsInBlock % 2 === 0
+          ) {
+            currentBlock += "</div>";
+            html += currentBlock;
+            currentBlock = '<div class="detail-block">';
+          }
+          if (block.type === "kvp") {
+            currentBlock += `<div class="detail-item"><div class="detail-item-key">${
+              block.key
+            }</div><div class="detail-item-value">${
+              block.value || "&nbsp;"
+            }</div></div>`;
+            itemsInBlock++;
+          } else if (block.type === "paragraph") {
+            if (itemsInBlock > 0) {
+              currentBlock += "</div>";
+              html += currentBlock;
+              currentBlock = '<div class="detail-block">';
+              itemsInBlock = 0;
+            }
+            html += `<div class="paragraph-block detail-item">${block.content}</div>`;
+          }
+        });
+
+        if (itemsInBlock > 0) {
+          currentBlock += "</div>";
+          html += currentBlock;
+        }
+
+        outputEl.innerHTML = html;
+      });
+    </script>
+  </body>
+</html>
